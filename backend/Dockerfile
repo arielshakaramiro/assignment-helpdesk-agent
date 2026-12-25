@@ -16,6 +16,7 @@ RUN pip install -r requirements.txt
 # Salin source code dan data
 COPY app/ ./app/
 COPY data/ ./data/
+COPY eval/results.json ./eval/results.json
 
 # Jalankan sebagai user non-root
 RUN useradd --create-home --uid 1000 appuser

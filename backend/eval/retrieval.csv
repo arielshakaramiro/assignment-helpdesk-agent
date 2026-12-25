@@ -1,0 +1,41 @@
+split,query,faq_id
+dev,jatah cuti setahun berapa hari,1
+dev,mau ajuin cuti lewat mana,2
+dev,sisa cuti tahun ini hangus tidak,3
+dev,lupa sandi VPN,8
+dev,email kantor tidak bisa login,9
+dev,laptop saya rusak harus lapor ke mana,15
+dev,slip gaji bisa diunduh di mana,20
+dev,boleh WFH berapa hari seminggu,25
+dev,resep nasi goreng enak,none
+dev,harga saham hari ini,none
+dev,jadwal pertandingan bola nanti malam,none
+dev,rekomendasi film akhir pekan,none
+test,izin tidak masuk karena sakit butuh surat dokter?,4
+test,ada urusan darurat harus cuti hari ini juga,5
+test,dimana melihat saldo cuti,6
+test,apakah tanggal merah memotong cuti tahunan,7
+test,minta akses ke aplikasi internal yang baru,10
+test,seberapa sering password harus diganti,11
+test,password laptop kantor hilang,12
+test,akses sistem dari rumah pakai apa,13
+test,pengajuan laptop baru,14
+test,lama servis perangkat yang rusak,16
+test,boleh pasang aplikasi sendiri di laptop,17
+test,kalau resign laptop dikembalikan kapan,18
+test,dokumen yang dibawa hari pertama kerja,19
+test,ganti nomor rekening gaji,21
+test,fasilitas asuransi kesehatan,22
+test,klaim uang pengeluaran kerja,23
+test,mau melaporkan atasan,24
+test,jam masuk kantor jam berapa,26
+test,hitungan upah lembur,27
+test,cuti paternity berapa hari,28
+test,tools chat yang dipakai tim,29
+test,akun google workspace kapan dapat,30
+test,training tools untuk anak baru,31
+test,bagaimana prediksi cuaca di Jakarta besok,none
+test,siapa presiden Amerika,none
+test,cara memperbaiki motor mogok,none
+test,tempat liburan murah di Bali,none
+test,berapa hasil 12 kali 13,none

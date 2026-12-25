@@ -1,0 +1,70 @@
+{
+  "routing": {
+    "total": 20,
+    "correct": 17,
+    "misses": [
+      {
+        "query": "status laporan saya sudah sampai mana",
+        "expected": "ticket_status",
+        "got": "faq"
+      },
+      {
+        "query": "tiketku kok belum kelar",
+        "expected": "ticket_status",
+        "got": "faq"
+      },
+      {
+        "query": "keluhan wifi saya sudah ada kabar belum",
+        "expected": "ticket_status",
+        "got": "faq"
+      }
+    ]
+  },
+  "retrieval": {
+    "in_scope": 23,
+    "hit_at_1": 17,
+    "hit_at_3": 22,
+    "answered_correctly": 17,
+    "out_of_scope": 5,
+    "refused": 3,
+    "misses": [
+      {
+        "query": "apakah tanggal merah memotong cuti tahunan",
+        "expected": "7",
+        "got": "1",
+        "score": 0.2475
+      },
+      {
+        "query": "minta akses ke aplikasi internal yang baru",
+        "expected": "10",
+        "got": "29",
+        "score": 0.3764
+      },
+      {
+        "query": "akses sistem dari rumah pakai apa",
+        "expected": "13",
+        "got": "10",
+        "score": 0.2726
+      },
+      {
+        "query": "boleh pasang aplikasi sendiri di laptop",
+        "expected": "17",
+        "got": "29",
+        "score": 0.2116
+      },
+      {
+        "query": "klaim uang pengeluaran kerja",
+        "expected": "23",
+        "got": "18",
+        "score": 0.0716
+      },
+      {
+        "query": "tools chat yang dipakai tim",
+        "expected": "29",
+        "got": "31",
+        "score": 0.1448
+      }
+    ]
+  },
+  "threshold": 0.11
+}

@@ -19,6 +19,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app import rag
+from app.api import check_rate
+from app.api import router as api_router
 from app.llm import LLMError
 from app.router import handle_query
 
@@ -38,6 +40,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="IT Helpdesk Assistant API", version="1.0.0", lifespan=lifespan)
+app.include_router(api_router)
 
 
 class AskRequest(BaseModel):
@@ -67,7 +70,7 @@ async def health():
 
 
 @app.post("/ask", response_model=AskResponse)
-async def ask(request: AskRequest):
+async def ask(request: AskRequest, http: Request):
     """
     Endpoint utama. Menerima pertanyaan bebas dari user (bisa berupa
     pertanyaan informasi/kebijakan ATAU permintaan cek status tiket),
@@ -79,6 +82,7 @@ async def ask(request: AskRequest):
       - LLM/embedding gagal         -> 503, status="error"
       - error tak terduga           -> 500, status="error" (detail hanya di log server)
     """
+    check_rate(http)
     try:
         result = await handle_query(request.query)
     except LLMError as exc:

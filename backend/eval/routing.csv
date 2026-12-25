@@ -1,0 +1,21 @@
+query,intent
+Apa status tiket TICKET-0005 saya?,ticket_status
+cek TICKET-0012,ticket_status
+tiket 7 sudah sampai mana,ticket_status
+tolong cek status tiket saya,ticket_status
+progres tiket nomor 3 gimana,ticket_status
+update dong ticket #11,ticket_status
+tiket saya sudah diproses belum,ticket_status
+permintaan saya kemarin sudah ditangani belum? TICKET-0014,ticket_status
+status laporan saya sudah sampai mana,ticket_status
+tiketku kok belum kelar,ticket_status
+keluhan wifi saya sudah ada kabar belum,ticket_status
+Bagaimana cara mengajukan tiket IT?,faq
+Bagaimana cara melihat status tiket?,faq
+Berapa jatah cuti tahunan saya?,faq
+reset password VPN gimana,faq
+apa saja yang disiapkan di hari pertama,faq
+status karyawan kontrak dapat asuransi tidak,faq
+prosedur membuat tiket hardware,faq
+kenapa email saya terkunci,faq
+boleh install software sendiri?,faq
