@@ -17,3 +17,7 @@ venv/
 
 # Folder catatan lokal (bukan bagian repo)
 git-notes/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
