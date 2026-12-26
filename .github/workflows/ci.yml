@@ -39,3 +39,17 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t helpdesk-agent backend
+      - name: Container starts and answers without an API key
+        run: |
+          docker run -d --name helpdesk -p 8000:8000 helpdesk-agent
+          trap 'docker logs helpdesk' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+          for query in "Apa status tiket TICKET-0005 saya?" "Bagaimana cara reset password VPN?"; do
+            curl -fsS http://127.0.0.1:8000/ask -H 'Content-Type: application/json' -d "{\"query\": \"$query\"}"
+            echo
+          done
