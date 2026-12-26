@@ -1,10 +1,68 @@
-# Helpdesk Agent
+<div align="center">
 
-An internal IT helpdesk assistant with two routes behind one question box: policy questions are answered from an FAQ knowledge base (RAG), and ticket questions go to a lookup tool. The web app shows the route taken, the FAQ entries retrieved with their scores, the tool call and the latency of each step. Separate pages list the mock tickets, the knowledge base and the evaluation results.
+<img src="docs/readme/header.svg" width="100%" alt="Helpdesk Agent: ask, then see how it decided">
 
-![Policy question routed to FAQ search](docs/console-faq.png)
+<p>
+  <a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/assignment-helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/button-demo.svg" height="48" alt="Watch the demo (0:46)"></a>&nbsp;&nbsp;
+  <a href="https://helpdesk-agent-eosin.vercel.app"><img src="docs/readme/button-live.svg" height="48" alt="Open the live app"></a>
+</p>
 
-![Ticket question routed to the lookup tool](docs/console-ticket.png)
+[![CI](https://github.com/arielshakaramiro/assignment-helpdesk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/arielshakaramiro/assignment-helpdesk-agent/actions/workflows/ci.yml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0b2b30?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Next.js](https://img.shields.io/badge/Next.js-0b2b30?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![FAISS](https://img.shields.io/badge/FAISS-0b2b30?logo=meta&logoColor=white)](https://github.com/facebookresearch/faiss)
+[![Docker](https://img.shields.io/badge/Docker-0b2b30?logo=docker&logoColor=white)](backend/Dockerfile)
+
+</div>
+
+<br>
+
+<a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/assignment-helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/demo-loop.webp" width="100%" alt="Animated preview: a policy question, a ticket lookup and the other pages of the app"></a>
+
+<p align="center"><sub>Silent preview. Click it, or the demo button, to watch with sound.</sub></p>
+
+An internal IT helpdesk assistant with two routes behind one question box. Policy questions are answered from an FAQ knowledge base (retrieval-augmented generation), and ticket questions go to a lookup tool. The web app shows the route taken, what was retrieved, the tool call and the latency of each step.
+
+## What you can do
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/card-route.jpg" alt="Decision path ending in FAQ search">
+<h3>Ask a policy question</h3>
+Answered from the FAQ entries retrieved, with each entry and its score on screen.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/card-ticket.jpg" alt="Decision path ending in ticket lookup">
+<h3>Check a ticket</h3>
+The ID goes to a lookup tool. The status is read from the record, never written by a model.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/card-refuse.jpg" alt="An off-topic question being declined">
+<h3>Ask something off topic</h3>
+When the knowledge base has no answer, it says so and points to IT or HR.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/card-languages.jpg" alt="The overview page in Indonesian">
+<h3>Switch the language</h3>
+The interface is in English and Indonesian. The FAQ and tickets are Indonesian.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/card-eval.jpg" alt="Evaluation page">
+<h3>Check the numbers</h3>
+Routing, retrieval and refusal results, including the questions it got wrong.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/card-kb.jpg" alt="Knowledge base page">
+<h3>Read the sources</h3>
+Browse every FAQ entry the agent is allowed to answer from.
+</td>
+</tr>
+</table>
 
 ## How it works
 
@@ -16,6 +74,8 @@ flowchart LR
     R -- ticket --> T[get_ticket_status]
     R -- unclear --> U[Ask for detail]
 ```
+
+## Models and fallbacks
 
 The demo runs with or without a model:
 
@@ -111,3 +171,7 @@ Other settings (models, `INTENT_MODE`, `TOP_K`, `RAG_MIN_SCORE`) are listed in [
 ## Stack
 
 Python, FastAPI, FAISS, Gemini API, Next.js, TypeScript, Docker, GitHub Actions.
+
+## Author
+
+[Muhammad Ariel Shakaramiro](https://github.com/arielshakaramiro)
