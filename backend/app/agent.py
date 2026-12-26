@@ -13,14 +13,19 @@ import os
 import time
 from typing import Any, Dict, List
 
-from app import lexical, rag, router, tools
-from app.llm import LLMError, generation_model, generate_text
+from app import lexical, providers, rag, router, tools
+from app.llm import LLMError, generate
 
 logger = logging.getLogger(__name__)
 
 
 def llm_enabled() -> bool:
-    return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    return bool(providers.configured())
+
+
+def _semantic_enabled() -> bool:
+    """Embedding hanya tersedia lewat Gemini; penyedia lain memakai pencarian teks."""
+    return "gemini" in providers.configured()
 
 
 def _ms(start: float) -> float:
@@ -49,31 +54,44 @@ def _public_sources(results: List[Dict]) -> List[Dict]:
 
 
 async def _faq(query: str, trace: List[Dict]) -> Dict[str, str]:
-    if llm_enabled():
+    results = None
+    if _semantic_enabled():
         try:
             start = time.perf_counter()
             results = await asyncio.to_thread(rag.semantic_search, query)
             trace.append({"step": "retrieval", "method": "faiss", "ms": _ms(start),
                           "sources": _public_sources(results)})
-            start = time.perf_counter()
-            answer = await asyncio.to_thread(generate_text, rag.build_prompt(query, results))
-            trace.append({"step": "generation", "model": generation_model(), "ms": _ms(start)})
-            return {"mode": "gemini", "answer": answer,
-                    "status": "no_answer" if rag.NO_ANSWER_MESSAGE in answer else "success"}
         except LLMError as exc:
-            logger.warning("Gemini gagal, memakai pencarian teks: %s", exc)
-            mode = "fallback"
-            del trace[1:]
-    else:
-        mode = "offline"
+            logger.warning("Embedding gagal, memakai pencarian teks: %s", exc)
 
-    start = time.perf_counter()
-    results = lexical.search(query)
-    trace.append({"step": "retrieval", "method": "tfidf", "ms": _ms(start),
-                  "sources": _public_sources(results), "threshold": lexical.MIN_SCORE})
-    if not results or results[0]["score"] < lexical.MIN_SCORE:
+    relevant = True
+    if results is None:
+        start = time.perf_counter()
+        results = lexical.search(query)
+        trace.append({"step": "retrieval", "method": "tfidf", "ms": _ms(start),
+                      "sources": _public_sources(results), "threshold": lexical.MIN_SCORE})
+        relevant = bool(results) and results[0]["score"] >= lexical.MIN_SCORE
+    if not results or not relevant:
+        mode = "llm" if llm_enabled() else "offline"
         return {"mode": mode, "answer": rag.NO_ANSWER_MESSAGE, "status": "no_answer"}
-    return {"mode": mode, "answer": results[0]["answer"], "status": "success"}
+
+    if llm_enabled():
+        try:
+            start = time.perf_counter()
+            reply = await asyncio.to_thread(generate, rag.build_prompt(query, results))
+            trace.append({"step": "generation", "provider": reply["provider"],
+                          "model": reply["model"], "ms": _ms(start)})
+            return {"mode": "llm", "answer": reply["text"],
+                    "status": "no_answer" if rag.NO_ANSWER_MESSAGE in reply["text"] else "success"}
+        except LLMError as exc:
+            logger.warning("LLM gagal, memakai jawaban FAQ langsung: %s", exc)
+            # Jawaban apa adanya hanya aman bila pencarian teks cukup yakin.
+            results = lexical.search(query)
+            if not results or results[0]["score"] < lexical.MIN_SCORE:
+                return {"mode": "fallback", "answer": rag.NO_ANSWER_MESSAGE, "status": "no_answer"}
+            return {"mode": "fallback", "answer": results[0]["answer"], "status": "success"}
+
+    return {"mode": "offline", "answer": results[0]["answer"], "status": "success"}
 
 
 async def run(query: str) -> Dict[str, Any]:
@@ -81,7 +99,7 @@ async def run(query: str) -> Dict[str, Any]:
     routed = await _route(query)
     intent = routed["intent"]
     trace: List[Dict] = [routed]
-    mode = "gemini" if llm_enabled() else "offline"
+    mode = "llm" if llm_enabled() else "offline"
 
     if intent == router.INTENT_TICKET:
         start = time.perf_counter()

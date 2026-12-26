@@ -20,6 +20,7 @@ import faiss
 import numpy as np
 import pandas as pd
 
+from app import providers
 from app.llm import LLMError, embed_texts, generate_text
 
 logger = logging.getLogger(__name__)
@@ -152,11 +153,19 @@ async def answer_from_knowledge_base(query: str) -> str:
     Alur: semantic_search -> (opsional) cek skor minimum -> build prompt -> panggil LLM.
     Mengangkat LLMError jika embedding/LLM gagal merespons (ditangani di main.py).
     """
-    results = await asyncio.to_thread(semantic_search, query)
+    configured = providers.configured()
+    if configured and "gemini" not in configured:
+        # Tanpa key Gemini tidak ada embedding, jadi pakai pencarian teks.
+        from app import lexical  # impor di sini: lexical mengimpor modul ini
+
+        results = lexical.search(query)
+        min_score = lexical.MIN_SCORE
+    else:
+        results = await asyncio.to_thread(semantic_search, query)
+        min_score = _min_score()
     if not results:
         return NO_ANSWER_MESSAGE
 
-    min_score = _min_score()
     if min_score > 0 and results[0]["score"] < min_score:
         logger.info("Skor retrieval tertinggi %.3f < %.3f, query dianggap di luar cakupan.",
                     results[0]["score"], min_score)

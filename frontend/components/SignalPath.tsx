@@ -57,7 +57,7 @@ export default function SignalPath({ t, result, busy }: { t: Copy; result?: Chat
           detail={router && (router.method === "llm" ? t.byLlm : t.byRules)} />
         <Node x={98} y={182} label={t.retrieval} on={route === "rag"} off={route === "tool"} delay={0.45}
           detail={retrieval && `${retrieval.method === "faiss" ? "FAISS" : "TF-IDF"}, ${retrieval.ms} ms`}
-          extra={generation && `${generation.model}`} />
+          extra={generation && `${generation.provider}: ${generation.model.split("/").pop()}`} />
         <Node x={302} y={182} label={t.tool} on={route === "tool"} off={route === "rag"} delay={0.45}
           detail={tool && `${tool.args.ticket_id ?? "?"}, ${tool.ms} ms`} />
         <Node x={200} y={278} label={t.answer} on={!!result} delay={0.7} detail={result && t.status[result.status]} />

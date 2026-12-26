@@ -11,7 +11,7 @@ import pandas as pd
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app import agent, rag, tools
+from app import agent, providers, rag, tools
 
 router = APIRouter(prefix="/api")
 
@@ -49,7 +49,7 @@ async def chat(body: ChatRequest, request: Request):
 
 @router.get("/health")
 async def health():
-    return {"status": "ok", "llm": agent.llm_enabled()}
+    return {"status": "ok", "llm": agent.llm_enabled(), "providers": providers.configured()}
 
 
 @router.get("/tickets")

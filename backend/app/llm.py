@@ -1,5 +1,5 @@
 """
-Wrapper tipis untuk Gemini AI API.
+Wrapper tipis untuk pemanggilan LLM: Gemini, dengan penyedia cadangan (lihat providers.py).
 
 Seluruh pemanggilan LLM (generate teks) dan embedding melewati modul ini agar:
   - API key dibaca dari environment variable (tidak pernah di-hardcode),
@@ -13,12 +13,14 @@ import logging
 import os
 import threading
 import time
-from typing import Callable, List, Optional, TypeVar
+from typing import Callable, Dict, List, Optional, TypeVar
 
 import numpy as np
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
+
+from app import providers
 
 load_dotenv()
 
@@ -103,19 +105,19 @@ def _is_retryable(exc: Exception) -> bool:
     return isinstance(exc, (ConnectionError, TimeoutError))
 
 
-def _with_retry(call: Callable[[], T], what: str) -> T:
+def _with_retry(call: Callable[[], T], what: str, attempts: int = MAX_ATTEMPTS) -> T:
     last_exc: Optional[Exception] = None
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    for attempt in range(1, attempts + 1):
         try:
             return call()
         except LLMError:
             raise
         except Exception as exc:  # noqa: BLE001 - SDK melempar beragam tipe error
             last_exc = exc
-            if attempt < MAX_ATTEMPTS and _is_retryable(exc):
+            if attempt < attempts and _is_retryable(exc):
                 wait = 2 ** (attempt - 1)
                 logger.warning("%s gagal (percobaan %d/%d): %s. Coba lagi dalam %ds.",
-                               what, attempt, MAX_ATTEMPTS, exc, wait)
+                               what, attempt, attempts, exc, wait)
                 time.sleep(wait)
                 continue
             break
@@ -132,8 +134,34 @@ def generation_temperature() -> Optional[float]:
     return float(raw) if raw else None
 
 
+def generate(prompt: str) -> Dict[str, str]:
+    """
+    Mencoba tiap penyedia yang terkonfigurasi secara berurutan.
+    Mengembalikan {"text", "provider", "model"} dari penyedia pertama yang menjawab.
+    """
+    names = providers.configured()
+    if not names:
+        raise LLMError("Belum ada API key LLM. Isi salah satu di file .env atau environment variable.")
+    last_error: Optional[Exception] = None
+    for name in names:
+        try:
+            if name == "gemini":
+                # Bila ada cadangan, jangan menunggu lama di Gemini.
+                return _generate_gemini(prompt, MAX_ATTEMPTS if len(names) == 1 else 1)
+            return providers.complete(name, prompt)
+        except Exception as exc:  # noqa: BLE001 - lanjut ke penyedia berikutnya
+            logger.warning("Penyedia %s gagal: %s", name, type(exc).__name__)
+            last_error = exc
+    raise LLMError(f"Semua penyedia LLM gagal: {type(last_error).__name__}: {last_error}") from last_error
+
+
 def generate_text(prompt: str) -> str:
-    """Memanggil model Gemini dan mengembalikan teks jawaban (sinkron)."""
+    """Seperti generate(), tetapi hanya mengembalikan teks jawaban (sinkron)."""
+    return generate(prompt)["text"]
+
+
+def _generate_gemini(prompt: str, attempts: int) -> Dict[str, str]:
+    """Memanggil model Gemini, termasuk model cadangannya."""
     client = get_client()
     last_error: Optional[LLMError] = None
 
@@ -150,13 +178,13 @@ def generate_text(prompt: str) -> str:
             return (response.text or "").strip()
 
         try:
-            text = _with_retry(_call, f"Pemanggilan LLM ({model})")
+            text = _with_retry(_call, f"Pemanggilan LLM ({model})", attempts)
         except LLMError as exc:
             logger.warning("Model %s gagal, mencoba model berikutnya jika ada.", model)
             last_error = exc
             continue
         if text:
-            return text
+            return {"text": text, "provider": "gemini", "model": model}
         last_error = LLMError(f"LLM ({model}) mengembalikan respons kosong.")
 
     raise last_error or LLMError("Tidak ada model LLM yang dapat dipakai.")

@@ -35,7 +35,7 @@ export default function Console() {
         <div className="chat">
           {llm !== undefined && (
             <p className="mode" data-state={llm === null ? "down" : llm ? "llm" : "offline"}>
-              {llm === null ? t.modeDown : llm ? t.modeGemini : t.modeOffline}
+              {llm === null ? t.modeDown : llm ? t.modeLlm : t.modeOffline}
             </p>
           )}
           <div className="log" ref={log} aria-live="polite">

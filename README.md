@@ -10,7 +10,7 @@ An internal IT helpdesk assistant with two routes behind one question box: polic
 
 ```mermaid
 flowchart LR
-    Q[Question] --> R{Router<br/>rules, then Gemini if ambiguous}
+    Q[Question] --> R{Router<br/>rules, then a model if ambiguous}
     R -- policy --> S[FAQ search<br/>FAISS or TF-IDF]
     S --> G[Grounded answer or refusal]
     R -- ticket --> T[get_ticket_status]
@@ -21,9 +21,22 @@ The demo runs with or without a model:
 
 | Mode | When | Retrieval | Answer |
 | :-- | :-- | :-- | :-- |
-| Gemini | `GEMINI_API_KEY` is set | `gemini-embedding-001` + FAISS | Generated from the retrieved entries only |
+| Model, with Gemini | `GEMINI_API_KEY` is set | `gemini-embedding-001` + FAISS | Generated from the retrieved entries only |
+| Model, without Gemini | Only other provider keys are set | TF-IDF over words and character 4-grams | Generated from the retrieved entries only |
 | Text search | No key | TF-IDF over words and character 4-grams | The matched FAQ answer, verbatim |
-| Fallback | Key set, Gemini fails | Same as text search | Same as text search |
+| Fallback | Every configured provider fails | Unchanged | The closest FAQ answer by text search, verbatim |
+
+Providers are tried in the order of `LLM_PROVIDERS` until one answers. Set any of them:
+
+| Provider | Environment variables | Default model |
+| :-- | :-- | :-- |
+| Gemini | `GEMINI_API_KEY` | `gemini-3.6-flash` |
+| Groq | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
+| OpenRouter | `OPENROUTER_API_KEY` | `openrouter/free` |
+| Cloudflare Workers AI | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | `@cf/openai/gpt-oss-20b` |
+| Mistral | `MISTRAL_API_KEY` | `mistral-small-latest` |
+
+Each default can be replaced with `GROQ_MODEL`, `OPENROUTER_MODEL`, `CLOUDFLARE_MODEL` or `MISTRAL_MODEL`.
 
 Ticket status is always an exact lookup, never generated. FAQ and ticket data are in Indonesian and fictional.
 
@@ -51,7 +64,7 @@ cd backend && python eval/run_eval.py
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env          # optional: add GEMINI_API_KEY
+cp .env.example .env          # optional: add LLM API keys
 uvicorn app.main:app --reload
 
 # Web, http://localhost:3000 (second terminal)
@@ -73,7 +86,7 @@ docker run --rm -p 8000:8000 --env-file .env helpdesk-agent
 The repository is one Vercel project with two [services](https://vercel.com/docs/services), defined in `vercel.json`.
 
 1. Import the repository in Vercel and keep the root directory as the repository root.
-2. Optionally add `GEMINI_API_KEY` under Environment Variables. Without it the site runs in text search mode.
+2. Optionally add one or more of the provider variables above under Environment Variables. Without any of them the site runs in text search mode.
 3. Deploy.
 
 ## API
@@ -93,7 +106,7 @@ Other settings (models, `INTENT_MODE`, `TOP_K`, `RAG_MIN_SCORE`) are listed in [
 - One question per request, with no conversation memory. Only the first ticket ID in a message is used.
 - The rate limit (20 requests a minute per IP) is kept in memory per server instance. Set a platform rate limit before using a paid key on a public URL.
 - Text search matches wording, not meaning, so paraphrases can rank the wrong entry.
-- In Gemini mode the index is built again on each cold start.
+- With a Gemini key the index is built again on each cold start.
 
 ## Stack
 
