@@ -40,7 +40,7 @@ export default function SignalPath({ t, result, busy }: { t: Copy; result?: Chat
   return (
     <aside className="path" data-route={result ? route : "idle"} data-busy={busy}>
       <h2>{t.path}</h2>
-      <svg className="graph" viewBox="0 0 400 340" role="img"
+      <svg className="graph" viewBox="0 0 400 356" role="img"
         aria-label={result ? `${t.path}: ${route === "rag" ? t.retrieval : route === "tool" ? t.tool : t.router}, ${t.status[result.status]}` : t.pathIdle}>
         {wires.map((d) => <path key={d} d={d} className="wire" />)}
         {result && live.map((d, i) => (
@@ -56,11 +56,11 @@ export default function SignalPath({ t, result, busy }: { t: Copy; result?: Chat
         <Node x={200} y={86} label={t.router} on={!!result} delay={0.2} pulse={busy}
           detail={router && (router.method === "llm" ? t.byLlm : t.byRules)} />
         <Node x={98} y={182} label={t.retrieval} on={route === "rag"} off={route === "tool"} delay={0.45}
-          detail={retrieval && `${retrieval.method === "faiss" ? "FAISS" : "TF-IDF"}, ${retrieval.ms} ms`}
-          extra={generation && `${generation.provider}: ${generation.model.split("/").pop()}`} />
+          detail={retrieval && `${retrieval.method === "faiss" ? "FAISS" : "TF-IDF"}, ${retrieval.ms} ms`} />
         <Node x={302} y={182} label={t.tool} on={route === "tool"} off={route === "rag"} delay={0.45}
           detail={tool && `${tool.args.ticket_id ?? "?"}, ${tool.ms} ms`} />
-        <Node x={200} y={278} label={t.answer} on={!!result} delay={0.7} detail={result && t.status[result.status]} />
+        <Node x={200} y={278} label={t.answer} on={!!result} delay={0.7} detail={result && t.status[result.status]}
+          extra={generation && `${generation.provider}: ${generation.model.split("/").pop()}`} />
       </svg>
 
       {!result && <p className="hint">{t.pathIdle}</p>}
