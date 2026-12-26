@@ -32,6 +32,11 @@ DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
 DEFAULT_EMBEDDING_DIM = 768
 
 MAX_ATTEMPTS = 3
+# Batas waktu satu panggilan generate (milidetik). Tanpa ini SDK bisa menunggu tanpa batas.
+# Gemini menolak batas di bawah 10 detik.
+GENERATE_TIMEOUT_MS = 12_000
+# Saat ada penyedia cadangan, jumlah model Gemini yang dicoba sebelum pindah penyedia.
+MODELS_WITH_BACKUP = 2
 EMBED_BATCH_SIZE = 50
 
 T = TypeVar("T")
@@ -147,7 +152,9 @@ def generate(prompt: str) -> Dict[str, str]:
         try:
             if name == "gemini":
                 # Bila ada cadangan, jangan menunggu lama di Gemini.
-                return _generate_gemini(prompt, MAX_ATTEMPTS if len(names) == 1 else 1)
+                if len(names) == 1:
+                    return _generate_gemini(prompt, MAX_ATTEMPTS)
+                return _generate_gemini(prompt, 1, MODELS_WITH_BACKUP)
             return providers.complete(name, prompt)
         except Exception as exc:  # noqa: BLE001 - lanjut ke penyedia berikutnya
             logger.warning("Penyedia %s gagal: %s", name, type(exc).__name__)
@@ -160,20 +167,23 @@ def generate_text(prompt: str) -> str:
     return generate(prompt)["text"]
 
 
-def _generate_gemini(prompt: str, attempts: int) -> Dict[str, str]:
+def _generate_gemini(prompt: str, attempts: int, max_models: Optional[int] = None) -> Dict[str, str]:
     """Memanggil model Gemini, termasuk model cadangannya."""
     client = get_client()
     last_error: Optional[LLMError] = None
 
     # Coba model utama; jika tetap gagal (mis. 503 lonjakan permintaan, 404 model dipensiunkan),
     # lanjut ke model cadangan.
-    for model in generation_models():
+    for model in generation_models()[:max_models]:
 
         def _call(model=model) -> str:
             response = client.models.generate_content(
                 model=model,
                 contents=prompt,
-                config=types.GenerateContentConfig(temperature=generation_temperature()),
+                config=types.GenerateContentConfig(
+                    temperature=generation_temperature(),
+                    http_options=types.HttpOptions(timeout=GENERATE_TIMEOUT_MS),
+                ),
             )
             return (response.text or "").strip()
 

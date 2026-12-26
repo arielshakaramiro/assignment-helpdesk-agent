@@ -136,3 +136,22 @@ def test_ask_llm_failure_returns_503(client, monkeypatch):
     r = client.post("/ask", json={"query": "Berapa jatah cuti?"})
     assert r.status_code == 503
     assert r.json()["status"] == "error" and r.json()["intent"] == "faq"
+
+
+def test_gemini_calls_are_time_limited_and_hand_over_to_backup(monkeypatch):
+    from types import SimpleNamespace
+
+    from app import llm, providers
+
+    seen = []
+
+    def slow(model, contents, config):
+        seen.append((model, config.http_options.timeout))
+        raise TimeoutError("read timed out")
+
+    monkeypatch.setattr(llm, "get_client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=slow)))
+    monkeypatch.setattr(providers, "configured", lambda: ["gemini", "groq"])
+    monkeypatch.setattr(providers, "complete", lambda name, prompt: {"text": "ok", "provider": name, "model": "m"})
+
+    assert llm.generate("halo")["provider"] == "groq"
+    assert [timeout for _, timeout in seen] == [llm.GENERATE_TIMEOUT_MS] * llm.MODELS_WITH_BACKUP
