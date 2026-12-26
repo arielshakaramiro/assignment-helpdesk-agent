@@ -1,6 +1,6 @@
 # Helpdesk Agent
 
-An internal IT helpdesk assistant with two routes behind one question box: policy questions are answered from an FAQ knowledge base (RAG), and ticket questions go to a lookup tool. The web app shows the route taken, the FAQ entries retrieved with their scores, the tool call and the latency of each step.
+An internal IT helpdesk assistant with two routes behind one question box: policy questions are answered from an FAQ knowledge base (RAG), and ticket questions go to a lookup tool. The web app shows the route taken, the FAQ entries retrieved with their scores, the tool call and the latency of each step. Separate pages list the mock tickets, the knowledge base and the evaluation results.
 
 ![Policy question routed to FAQ search](docs/console-faq.png)
 

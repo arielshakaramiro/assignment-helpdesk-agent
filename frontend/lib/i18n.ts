@@ -1,8 +1,11 @@
 export const dict = {
   en: {
-    nav: { console: "Console", tickets: "Tickets", kb: "Knowledge base", eval: "Evaluation", code: "Source code" },
+    nav: { console: "Overview", tickets: "Tickets", kb: "Knowledge base", eval: "Evaluation", code: "Source code" },
     title: "Ask the helpdesk, then see how it decided",
     lead: "One endpoint, two routes: policy questions are answered from 31 FAQ entries, ticket questions go to a lookup tool. Every step is shown next to the reply. Data is in Indonesian.",
+    sFaq: "FAQ entries", sTickets: "Mock tickets", sOpen: "Tickets still open", sHit: "Right FAQ in top three",
+    tiles: [["/tickets", "Browse tickets", "See each request and ask the agent about it."], ["/knowledge", "Read the knowledge base", "Every entry the agent may answer from."], ["/evaluation", "Check the numbers", "What it gets right, and what it misses."]],
+    every: "All", github: "GitHub",
     modeGemini: "Gemini and FAISS",
     modeOffline: "Text search, no model",
     modeDown: "Backend unreachable",
@@ -32,9 +35,12 @@ export const dict = {
     footer: "Built by Muhammad Ariel Shakaramiro. Ticket and policy data is fictional.",
   },
   id: {
-    nav: { console: "Konsol", tickets: "Tiket", kb: "Basis pengetahuan", eval: "Evaluasi", code: "Kode sumber" },
+    nav: { console: "Ringkasan", tickets: "Tiket", kb: "Basis pengetahuan", eval: "Evaluasi", code: "Kode sumber" },
     title: "Tanya helpdesk, lalu lihat cara ia memutuskan",
     lead: "Satu endpoint, dua rute: pertanyaan kebijakan dijawab dari 31 FAQ, pertanyaan tiket diarahkan ke tool pencarian. Setiap langkah tampil di samping jawaban.",
+    sFaq: "Entri FAQ", sTickets: "Tiket contoh", sOpen: "Tiket belum selesai", sHit: "FAQ tepat di tiga teratas",
+    tiles: [["/tickets", "Lihat tiket", "Buka tiap permintaan dan tanyakan ke agent."], ["/knowledge", "Baca basis pengetahuan", "Semua entri yang boleh dipakai agent."], ["/evaluation", "Periksa angkanya", "Yang berhasil, dan yang meleset."]],
+    every: "Semua", github: "GitHub",
     modeGemini: "Gemini dan FAISS",
     modeOffline: "Pencarian teks, tanpa model",
     modeDown: "Backend tidak terjangkau",
