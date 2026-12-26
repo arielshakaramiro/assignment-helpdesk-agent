@@ -11,7 +11,6 @@ Alur endpoint utama:
 from __future__ import annotations
 
 import logging
-from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -28,18 +27,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger("app.main")
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    """Bangun index FAISS sekali saat startup. Bila gagal (mis. API key belum diisi), app tetap hidup."""
-    try:
-        total = rag.build_index()
-        logger.info("Startup: knowledge base terindeks (%d dokumen).", total)
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Index belum bisa dibangun saat startup (%s). Akan dicoba lagi saat request pertama.", exc)
-    yield
-
-
-app = FastAPI(title="IT Helpdesk Assistant API", version="1.0.0", lifespan=lifespan)
+# Index FAISS sengaja dibangun saat pertanyaan FAQ pertama, bukan saat startup: tiap instance baru
+# akan memakai kuota embedding, padahal halaman tiket dan basis pengetahuan tidak membutuhkannya.
+app = FastAPI(title="IT Helpdesk Assistant API", version="1.0.0")
 app.include_router(api_router)
 
 

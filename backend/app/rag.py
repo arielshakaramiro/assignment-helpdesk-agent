@@ -32,7 +32,7 @@ NO_ANSWER_MESSAGE = (
     "Silakan hubungi tim IT Support atau HR untuk bantuan lebih lanjut."
 )
 
-# Index dibangun sekali saat startup (lihat lifespan di main.py), bukan di setiap request.
+# Index dibangun sekali per instance saat pertama kali dibutuhkan, bukan di setiap request.
 _index: Optional[faiss.Index] = None
 _documents: Optional[List[str]] = None
 _df: Optional[pd.DataFrame] = None

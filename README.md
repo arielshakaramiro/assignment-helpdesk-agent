@@ -106,7 +106,7 @@ Other settings (models, `INTENT_MODE`, `TOP_K`, `RAG_MIN_SCORE`) are listed in [
 - One question per request, with no conversation memory. Only the first ticket ID in a message is used.
 - The rate limit (20 requests a minute per IP) is kept in memory per server instance. Set a platform rate limit before using a paid key on a public URL.
 - Text search matches wording, not meaning, so paraphrases can rank the wrong entry.
-- With a Gemini key the index is built again on each cold start.
+- With a Gemini key the index is built on the first FAQ question of each new instance, and counts against the embedding quota.
 
 ## Stack
 
