@@ -50,6 +50,6 @@ jobs:
           trap 'docker logs helpdesk' EXIT
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
           for query in "Apa status tiket TICKET-0005 saya?" "Bagaimana cara reset password VPN?"; do
-            curl -fsS http://127.0.0.1:8000/ask -H 'Content-Type: application/json' -d "{\"query\": \"$query\"}"
+            curl -fsS http://127.0.0.1:8000/api/chat -H 'Content-Type: application/json' -d "{\"query\": \"$query\"}"
             echo
           done
