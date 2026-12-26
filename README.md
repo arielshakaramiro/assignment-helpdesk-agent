@@ -3,11 +3,11 @@
 <img src="docs/readme/header.svg" width="100%" alt="Helpdesk Agent: ask, then see how it decided">
 
 <p>
-  <a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/assignment-helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/button-demo.svg" height="48" alt="Watch the demo (0:46)"></a>&nbsp;&nbsp;
+  <a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/button-demo.svg" height="48" alt="Watch the demo (0:46)"></a>&nbsp;&nbsp;
   <a href="https://helpdesk-agent-eosin.vercel.app"><img src="docs/readme/button-live.svg" height="48" alt="Open the live app"></a>
 </p>
 
-[![CI](https://github.com/arielshakaramiro/assignment-helpdesk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/arielshakaramiro/assignment-helpdesk-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/arielshakaramiro/helpdesk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/arielshakaramiro/helpdesk-agent/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0b2b30?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js](https://img.shields.io/badge/Next.js-0b2b30?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![FAISS](https://img.shields.io/badge/FAISS-0b2b30?logo=meta&logoColor=white)](https://github.com/facebookresearch/faiss)
@@ -17,7 +17,7 @@
 
 <br>
 
-<a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/assignment-helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/demo-loop.webp" width="100%" alt="Animated preview: a policy question, a ticket lookup and the other pages of the app"></a>
+<a href="https://cdn.jsdelivr.net/gh/arielshakaramiro/helpdesk-agent@main/docs/video/helpdesk-agent-demo.mp4"><img src="docs/readme/demo-loop.webp" width="100%" alt="Animated preview: a policy question, a ticket lookup and the other pages of the app"></a>
 
 <p align="center"><sub>Silent preview. Click it, or the demo button, to watch with sound.</sub></p>
 
