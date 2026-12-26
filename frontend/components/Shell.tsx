@@ -7,7 +7,7 @@ import { motion, MotionConfig } from "motion/react";
 import Backdrop from "@/components/Backdrop";
 import { useDesk } from "@/lib/desk";
 
-const REPO = "https://github.com/arielshakaramiro/assignment-helpdesk-agent";
+const REPO = "https://github.com/arielshakaramiro/helpdesk-agent";
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useDesk();
